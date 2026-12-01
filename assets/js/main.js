@@ -155,7 +155,7 @@
         form.reset();
       } catch (err) {
         status.className = "form-status fail";
-        status.innerHTML = 'Something went wrong sending your enquiry. Please call us directly at <a href="tel:+919884000646" style="color:inherit;text-decoration:underline">98840 00646</a>.';
+        status.innerHTML = 'Something went wrong sending your enquiry. Please call us directly at <a href="tel:+916384163636" style="color:inherit;text-decoration:underline">63841 63636</a> or <a href="tel:+919884000646" style="color:inherit;text-decoration:underline">98840 00646</a>.';
       } finally {
         btn.disabled = false; btn.textContent = label;
         status.scrollIntoView({ behavior: "smooth", block: "center" });
