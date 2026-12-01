@@ -430,3 +430,21 @@ section { padding: 96px 0; position: relative; }
   .stats-grid { gap: 34px 16px; }
   .footer-grid { grid-template-columns: 1fr; gap: 34px; }
 }
+
+/* ---------- Enquiry pop-up ---------- */
+.enq-pop { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgba(4, 16, 48, 0.72); backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s; }
+.enq-pop.show { opacity: 1; visibility: visible; }
+.enq-box { position: relative; width: min(460px, 100%); max-height: calc(100svh - 40px); overflow-y: auto; background: linear-gradient(165deg, var(--panel), var(--ink-2)); border: 1px solid var(--gold-dim); border-radius: var(--radius); padding: 36px 34px 28px; box-shadow: var(--shadow); transform: translateY(18px); transition: transform 0.3s ease; }
+.enq-pop.show .enq-box { transform: none; }
+.enq-box h3 { font-size: 27px; margin: 12px 0 8px; }
+.enq-box h3 em { font-style: italic; color: var(--gold-2); }
+.enq-lead { color: var(--muted); font-size: 14.5px; margin-bottom: 20px; }
+.enq-box .field { margin-bottom: 14px; }
+.enq-box .field textarea { min-height: 64px; }
+.enq-close { position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; border: none; background: none; color: var(--muted); font-size: 28px; line-height: 1; border-radius: 50%; transition: color 0.2s, background 0.2s; }
+.enq-close:hover { color: var(--ivory); background: rgba(198,165,92,0.12); }
+.enq-alt { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 16px; }
+.enq-alt a { color: var(--gold-2); font-weight: 700; }
+body.enq-lock { overflow: hidden; }
+@media (max-width: 780px) { .enq-box { padding: 30px 22px 22px; } .enq-box h3 { font-size: 23px; } }
+@media (prefers-reduced-motion: reduce) { .enq-pop, .enq-box { transition: none; } }
