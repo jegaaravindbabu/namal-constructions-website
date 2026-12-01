@@ -163,6 +163,99 @@
     });
   }
 
+  /* ------- Enquiry pop-up: opens every 20 s until an enquiry is sent ------- */
+  (function enquiryPopup() {
+    if (document.getElementById("lead-form")) return; // contact page already shows the full form
+    const DELAY = 20000;
+    let sent = false;
+    try { sent = sessionStorage.getItem("ncEnquirySent") === "1"; } catch (e) {}
+    if (sent) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "enq-pop";
+    wrap.setAttribute("aria-hidden", "true");
+    wrap.innerHTML =
+      '<div class="enq-box" role="dialog" aria-modal="true" aria-labelledby="enq-title">' +
+        '<button type="button" class="enq-close" aria-label="Close enquiry form">&times;</button>' +
+        '<span class="eyebrow">Free Consultation</span>' +
+        '<h3 id="enq-title">Planning to build? <em>Talk to us.</em></h3>' +
+        '<p class="enq-lead">Share your details and our team will call you back within one working day.</p>' +
+        '<div class="form-status" id="enq-status"></div>' +
+        '<form id="enq-form" novalidate>' +
+          '<div class="field"><label for="enq-name">Name <span class="req">*</span></label><input id="enq-name" name="name" type="text" autocomplete="name" /><span class="err-msg"></span></div>' +
+          '<div class="field"><label for="enq-phone">Mobile number <span class="req">*</span></label><input id="enq-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" /><span class="err-msg"></span></div>' +
+          '<div class="field"><label for="enq-type">Project type</label><select id="enq-type" name="project_type"><option value="">Select</option><option>Residential</option><option>Commercial</option><option>Infrastructure</option><option>Interior Design</option><option>Renovation</option></select></div>' +
+          '<div class="field"><label for="enq-msg">Message</label><textarea id="enq-msg" name="message" rows="2"></textarea></div>' +
+          '<button type="submit" class="btn btn-gold btn-block">Request a Call Back</button>' +
+        '</form>' +
+        '<p class="enq-alt">Or call <a href="tel:+916384163636">63841 63636</a> / <a href="tel:+919884000646">98840 00646</a></p>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    const pf = wrap.querySelector("#enq-form");
+    const pStatus = wrap.querySelector("#enq-status");
+    let timer = null;
+    const schedule = () => { clearTimeout(timer); if (!sent) timer = setTimeout(open, DELAY); };
+    function open() {
+      if (sent) return;
+      wrap.classList.add("show"); wrap.setAttribute("aria-hidden", "false");
+      document.body.classList.add("enq-lock");
+    }
+    function close() {
+      wrap.classList.remove("show"); wrap.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("enq-lock");
+      schedule();
+    }
+    wrap.querySelector(".enq-close").addEventListener("click", close);
+    wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && wrap.classList.contains("show")) close(); });
+
+    const pErr = (name, on, msg) => {
+      const field = pf.querySelector('[name="' + name + '"]').closest(".field");
+      field.classList.toggle("error", on);
+      if (msg) field.querySelector(".err-msg").textContent = msg;
+    };
+    pf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const v = (n) => pf.querySelector('[name="' + n + '"]').value.trim();
+      let ok = true;
+      if (v("name").length < 2) { pErr("name", true, "Please enter your name."); ok = false; } else pErr("name", false);
+      if (!/^[6-9]\d{9}$/.test(v("phone").replace(/[\s-]/g, ""))) { pErr("phone", true, "Enter a valid 10-digit mobile number."); ok = false; } else pErr("phone", false);
+      pStatus.className = "form-status";
+      if (!ok) return;
+      const btn = pf.querySelector('button[type="submit"]');
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = "Sending…";
+      try {
+        const res = await fetch("https://formsubmit.co/ajax/admin@namalconstructions.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            _subject: "New enquiry (pop-up) — Namal Constructions website",
+            _template: "table",
+            Name: v("name"), Phone: v("phone"),
+            "Project type": v("project_type") || "Not specified",
+            Message: v("message") || "—", Page: location.pathname,
+          }),
+        });
+        if (!res.ok) throw new Error("send failed");
+        sent = true; clearTimeout(timer);
+        try { sessionStorage.setItem("ncEnquirySent", "1"); } catch (err) {}
+        pf.style.display = "none";
+        pStatus.className = "form-status ok";
+        pStatus.textContent = "Thank you! Your enquiry has been received. Our team will call you back within one working day.";
+        setTimeout(() => { wrap.classList.remove("show"); document.body.classList.remove("enq-lock"); }, 3500);
+      } catch (err) {
+        pStatus.className = "form-status fail";
+        pStatus.textContent = "Something went wrong sending your enquiry. Please call us on the numbers below.";
+      } finally {
+        btn.disabled = false; btn.textContent = label;
+      }
+    });
+
+    schedule();
+  })();
+
   /* Footer year */
   document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 })();
