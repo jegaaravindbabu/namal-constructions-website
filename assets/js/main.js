@@ -163,13 +163,16 @@
     });
   }
 
-  /* ------- Enquiry pop-up: opens every 20 s until an enquiry is sent ------- */
+  /* ------- Enquiry pop-up: opens after 30 s, at most 3 times per visit ------- */
   (function enquiryPopup() {
     if (document.getElementById("lead-form")) return; // contact page already shows the full form
-    const DELAY = 20000;
-    let sent = false;
-    try { sent = sessionStorage.getItem("ncEnquirySent") === "1"; } catch (e) {}
-    if (sent) return;
+    const DELAY = 30000, MAX_SHOWS = 3;
+    let sent = false, shows = 0;
+    try {
+      sent = sessionStorage.getItem("ncEnquirySent") === "1";
+      shows = parseInt(sessionStorage.getItem("ncEnquiryShows") || "0", 10) || 0;
+    } catch (e) {}
+    if (sent || shows >= MAX_SHOWS) return;
 
     const wrap = document.createElement("div");
     wrap.className = "enq-pop";
@@ -195,9 +198,11 @@
     const pf = wrap.querySelector("#enq-form");
     const pStatus = wrap.querySelector("#enq-status");
     let timer = null;
-    const schedule = () => { clearTimeout(timer); if (!sent) timer = setTimeout(open, DELAY); };
+    const schedule = () => { clearTimeout(timer); if (!sent && shows < MAX_SHOWS) timer = setTimeout(open, DELAY); };
     function open() {
-      if (sent) return;
+      if (sent || shows >= MAX_SHOWS) return;
+      shows += 1;
+      try { sessionStorage.setItem("ncEnquiryShows", String(shows)); } catch (e) {}
       wrap.classList.add("show"); wrap.setAttribute("aria-hidden", "false");
       document.body.classList.add("enq-lock");
     }
